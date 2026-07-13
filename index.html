@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Worst Calendar Ever Made (On Purpose)</title>
+<style>
+  :root{
+    --bg: #170F2B;
+    --bg-alt: #1F1740;
+    --panel: #251C49;
+    --panel-edge: #362A5C;
+    --ink: #F3EDE2;
+    --muted: #9C90C4;
+    --gold: #E8B34D;
+    --teal: #4FBEB0;
+    --coral: #E86A5C;
+    --shadow: rgba(8,4,20,0.45);
+  }
+  :root[data-theme="light"]{
+    --bg: #EFE9F7;
+    --bg-alt: #E3DBF3;
+    --panel: #FBF8FF;
+    --panel-edge: #D6CBEE;
+    --ink: #241A3D;
+    --muted: #6C5F94;
+    --gold: #B8791E;
+    --teal: #1E8A7C;
+    --coral: #C24738;
+    --shadow: rgba(80,60,120,0.18);
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]){
+      --bg: #EFE9F7;
+      --bg-alt: #E3DBF3;
+      --panel: #FBF8FF;
+      --panel-edge: #D6CBEE;
+      --ink: #241A3D;
+      --muted: #6C5F94;
+      --gold: #B8791E;
+      --teal: #1E8A7C;
+      --coral: #C24738;
+      --shadow: rgba(80,60,120,0.18);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: radial-gradient(ellipse at top, var(--bg-alt), var(--bg) 70%);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100%;
+  }
+  body { overflow-x: hidden; }
+
+  .stage {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+  }
+
+  /* ---------- Header ---------- */
+  .masthead { text-align: center; margin-bottom: 2rem; }
+  .masthead .kicker {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-style: italic;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+  }
+  .masthead h1 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    margin: 0.2rem 0 0.4rem;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+  .masthead h1 em {
+    color: var(--gold);
+    font-style: normal;
+  }
+  .masthead .sub {
+    color: var(--muted);
+    font-size: 0.95rem;
+    max-width: 46ch;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  /* ---------- Year lockbox ---------- */
+  .year-block {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.1rem;
+    margin: 2rem 0 1.4rem;
+  }
+  .year-arrow {
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    color: var(--gold);
+    font-family: Georgia, serif;
+    font-size: 1.4rem;
+    width: 2.6rem; height: 2.6rem;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px var(--shadow);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .year-arrow:hover { transform: translateY(-2px); background: var(--panel-edge); }
+  .year-arrow:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+  .year-display { text-align: center; }
+  .year-roman {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-size: clamp(2.6rem, 9vw, 4rem);
+    color: var(--gold);
+    letter-spacing: 0.03em;
+    line-height: 1;
+    cursor: pointer;
+    border-bottom: 2px dotted var(--panel-edge);
+    padding-bottom: 0.15rem;
+  }
+  .year-arabic {
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+  }
+  .year-hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin-bottom: 1.6rem;
+    font-style: italic;
+  }
+
+  .jump-row {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 2.2rem;
+    flex-wrap: wrap;
+  }
+  .jump-row input {
+    width: 7rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid var(--panel-edge);
+    background: var(--panel);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+  }
+  .jump-row button {
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--panel-edge);
+    background: var(--teal);
+    color: #0D2A26;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .jump-row button:hover { filter: brightness(1.08); }
+
+  /* ---------- Month strip ---------- */
+  .month-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 0.4rem;
+  }
+  .month-arrow {
+    background: none; border: none;
+    color: var(--muted);
+    font-size: 1.3rem;
+    cursor: pointer;
+    padding: 0.2rem 0.5rem;
+  }
+  .month-arrow:hover { color: var(--gold); }
+  .month-name {
+    font-family: Georgia, serif;
+    font-size: 1.5rem;
+    color: var(--ink);
+    min-width: 10ch;
+    text-align: center;
+  }
+  .month-epithet {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-style: italic;
+    margin-bottom: 1.6rem;
+  }
+
+  .today-banner {
+    text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    color: var(--teal);
+    font-size: 0.9rem;
+    max-width: 40rem;
+    margin: 0 auto 2rem;
+  }
+
+  /* ---------- The Ledger (transposed calendar) ---------- */
+  .ledger-wrap { overflow-x: auto; padding-bottom: 0.5rem; }
+  .ledger {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 620px;
+  }
+  .corner, .weekhead {
+    font-family: Georgia, serif;
+    color: var(--gold);
+    text-align: center;
+    font-size: 0.95rem;
+    padding: 0.4rem 0.2rem;
+    letter-spacing: 0.04em;
+  }
+  .corner { color: var(--muted); font-size: 0.7rem; font-style: italic; align-self: end; }
+  .weekday-label {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.1rem;
+    padding: 0.4rem 0.7rem;
+    border-radius: 10px;
+    color: var(--ink);
+    background: var(--bg-alt);
+    border: 1px solid var(--panel-edge);
+  }
+  .weekday-nick {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .day-cell {
+    border-radius: 12px;
+    padding: 0.6rem 0.5rem;
+    min-height: 4.6rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    background: var(--panel);
+    box-shadow: 0 3px 8px var(--shadow);
+    border: 1px solid var(--panel-edge);
+  }
+  .day-cell.empty { box-shadow: none; border: 1px dashed var(--panel-edge); background: transparent !important; }
+  .day-word {
+    font-family: Georgia, serif;
+    font-weight: 700;
+    font-size: 0.92rem;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .day-roman {
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+    letter-spacing: 0.03em;
+  }
+  .day-digit {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.45rem;
+    font-size: 0.6rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    opacity: 0.6;
+  }
+  .day-cell.today {
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+  }
+  .day-cell.today::after {
+    content: "TODAY";
+    position: absolute;
+    bottom: 0.25rem;
+    font-size: 0.5rem;
+    letter-spacing: 0.08em;
+    color: #0D2A26;
+    background: var(--teal);
+    padding: 0.05rem 0.35rem;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  .footnote {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-top: 2.2rem;
+    line-height: 1.6;
+    max-width: 42ch;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ---------- Modal ---------- */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(8,4,20,0.65);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    z-index: 10;
+  }
+  .overlay[hidden] { display: none; }
+  .modal {
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    border-radius: 16px;
+    max-width: 26rem;
+    width: 100%;
+    padding: 1.6rem;
+    box-shadow: 0 20px 50px var(--shadow);
+  }
+  .modal h2 {
+    font-family: Georgia, serif;
+    font-size: 1.3rem;
+    margin: 0 0 0.6rem;
+    color: var(--gold);
+  }
+  .modal p { color: var(--ink); line-height: 1.5; font-size: 0.95rem; }
+  .modal input[type="text"] {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid var(--panel-edge);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 1rem;
+    margin: 0.6rem 0;
+  }
+  .modal .feedback {
+    min-height: 1.4rem;
+    font-size: 0.85rem;
+    margin-bottom: 0.4rem;
+  }
+  .modal .feedback.bad { color: var(--coral); }
+  .modal .feedback.good { color: var(--teal); }
+  .modal-actions {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem;
+  }
+  .modal-actions button {
+    flex: 1;
+    padding: 0.55rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid var(--panel-edge);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+  .btn-primary { background: var(--teal); color: #0D2A26; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-ghost { background: transparent; color: var(--muted); }
+  .btn-ghost:hover { color: var(--ink); }
+  .btn-reveal { background: var(--coral); color: #2C0E0A; display: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .day-cell { transition: transform 0.15s ease; }
+    .day-cell:hover { transform: translateY(-2px) scale(1.02); }
+    .shake { animation: shake 0.35s ease; }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  @media (max-width: 640px) {
+    .ledger { min-width: 560px; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <header class="masthead">
+    <div class="kicker">a calendar, allegedly</div>
+    <h1>The Worst Calendar <em>Ever Made</em></h1>
+    <p class="sub">Days as words, weeks as columns, weekdays as rows — and the only way in or out of a year is to prove you know what humanity was up to at the time.</p>
+  </header>
+
+  <div class="year-block">
+    <button class="year-arrow" id="yearPrev" aria-label="Attempt previous year" title="Attempt previous year">‹</button>
+    <div class="year-display">
+      <div class="year-roman" id="yearRoman" tabindex="0" role="button" aria-label="Jump to a specific year"></div>
+      <div class="year-arabic" id="yearArabic"></div>
+    </div>
+    <button class="year-arrow" id="yearNext" aria-label="Attempt next year" title="Attempt next year">›</button>
+  </div>
+  <p class="year-hint">Click the numeral, or the arrows, to try to travel in time.</p>
+
+  <div class="jump-row">
+    <input type="text" id="jumpInput" placeholder="e.g. 1969" inputmode="numeric" aria-label="Year to jump to" />
+    <button id="jumpBtn">Attempt Time Travel</button>
+  </div>
+
+  <div class="month-strip">
+    <button class="month-arrow" id="monthPrev" aria-label="Previous month">‹</button>
+    <div class="month-name" id="monthName"></div>
+    <button class="month-arrow" id="monthNext" aria-label="Next month">›</button>
+  </div>
+  <p class="month-epithet" id="monthEpithet"></p>
+
+  <p class="today-banner" id="todayBanner"></p>
+
+  <div class="ledger-wrap">
+    <div class="ledger" id="ledger"></div>
+  </div>
+
+  <p class="footnote">Rows are weekdays. Columns are the weeks of the month, numbered the honest way. Every date is spelled out because a calendar that's mostly digits is a spreadsheet wearing a costume. The small grey numeral in the corner exists only for the faint of heart.</p>
+
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">Prove It</h2>
+    <p id="modalClue"></p>
+    <input type="text" id="modalInput" placeholder="Type your answer…" autocomplete="off" />
+    <div class="feedback" id="modalFeedback"></div>
+    <div class="modal-actions">
+      <button class="btn-primary" id="modalSubmit">Submit</button>
+      <button class="btn-ghost" id="modalCancel">Never mind</button>
+      <button class="btn-reveal" id="modalReveal">Just tell me</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Roman numerals ----------
+  function toRoman(num){
+    const map = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],
+                 [50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+    let n = num, out = '';
+    for (const [val, sym] of map) { while (n >= val) { out += sym; n -= val; } }
+    return out || 'N';
+  }
+
+  // ---------- Ordinal words ----------
+  const ORDINALS = ["Zeroth","First","Second","Third","Fourth","Fifth","Sixth","Seventh","Eighth","Ninth",
+    "Tenth","Eleventh","Twelfth","Thirteenth","Fourteenth","Fifteenth","Sixteenth","Seventeenth","Eighteenth","Nineteenth",
+    "Twentieth","Twenty-first","Twenty-second","Twenty-third","Twenty-fourth","Twenty-fifth","Twenty-sixth",
+    "Twenty-seventh","Twenty-eighth","Twenty-ninth","Thirtieth","Thirty-first"];
+
+  const WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const WEEKDAY_NICKNAMES = [
+    "the Day You Reluctantly Return",
+    "the Day Nobody Asked For",
+    "the Day Pretending It's Basically Friday",
+    "the Day of Almost Freedom",
+    "the Day Everyone Forgives",
+    "the Day With No Alarm",
+    "the Day of Quiet Dread"
+  ];
+  const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const MONTH_EPITHETS = [
+    "the Month of Fresh Starts and Broken Promises",
+    "the Short Month With a Grudge",
+    "the Month That Can't Decide on Weather",
+    "the Month of Pranks and Puddles",
+    "the Month Before Everyone Panics About Summer",
+    "the Month School Pretends to End",
+    "the Month of Thunderous Heat",
+    "the Month Everyone's Already Tired",
+    "the Month That Lies About Being Fall",
+    "the Month of Pumpkin Everything",
+    "the Month of Grateful Grumbling",
+    "the Month of Chaos Wrapped in Bows"
+  ];
+
+  // ---------- Year-unlock trivia ----------
+  // Each entry: a single, well-established discovery/invention dated to that year.
+  const YEAR_FACTS = {
+    1440: { clue: "Around this year in Mainz, a goldsmith engineered a device that let words be arranged from reusable metal letters and pressed onto paper again and again. What did he invent?", answers: ["printing press","the printing press","movable type","movable type printing press"] },
+    1543: { clue: "This is the year a Polish astronomer's book placed the Sun, not the Earth, at the center of things — published as he lay dying. What model did it describe?", answers: ["heliocentrism","heliocentric model","the heliocentric model","sun-centered solar system"] },
+    1608: { clue: "A Dutch spectacle-maker filed a patent this year for a tube with two lenses that made far things look near. What did he invent?", answers: ["telescope","the telescope"] },
+    1687: { clue: "In this year Isaac Newton published the Principia, laying out the law that keeps planets in orbit and apples on the ground. Name the law.", answers: ["gravity","universal gravitation","law of universal gravitation","the law of gravity"] },
+    1752: { clue: "This is the year (per the account he gave) Benjamin Franklin flew a kite in a storm to show that a certain natural phenomenon was electrical in nature. What was it?", answers: ["lightning","electricity","that lightning is electricity"] },
+    1774: { clue: "Joseph Priestley isolated a colorless gas this year that turned out to be essential for combustion and breathing. Name the gas.", answers: ["oxygen"] },
+    1796: { clue: "Edward Jenner tested a way to protect against smallpox using cowpox matter this year, founding a whole branch of medicine. What did he pioneer?", answers: ["vaccination","the smallpox vaccine","vaccine"] },
+    1800: { clue: "Alessandro Volta stacked zinc and copper discs this year to produce a steady electric current from a single device. What did he invent?", answers: ["battery","the battery","voltaic pile"] },
+    1859: { clue: "Charles Darwin published a book this year proposing that species change over time through a process favoring survival traits. Name the theory.", answers: ["evolution","natural selection","theory of evolution","evolution by natural selection"] },
+    1867: { clue: "Alfred Nobel patented a stabilized, safely handled explosive this year, mixing nitroglycerin with an absorbent material. Name it.", answers: ["dynamite"] },
+    1876: { clue: "Alexander Graham Bell was granted a patent this year for a device that transmitted the human voice over a wire. What did he patent?", answers: ["telephone","the telephone"] },
+    1879: { clue: "Thomas Edison demonstrated a long-lasting version of a device this year that turned electricity into practical, sustained light. What was it?", answers: ["light bulb","the light bulb","incandescent light bulb"] },
+    1895: { clue: "Wilhelm Röntgen discovered a form of radiation this year that could pass through flesh and image the bones beneath. What did he call it?", answers: ["x-rays","x-ray","xrays"] },
+    1898: { clue: "Marie and Pierre Curie isolated two new radioactive elements this year, one of them named for its glow. Name either element.", answers: ["radium","polonium"] },
+    1901: { clue: "Guglielmo Marconi sent a wireless signal across the Atlantic Ocean this year for the first time. What kind of transmission was it?", answers: ["radio","radio transmission","wireless transmission","radio signal"] },
+    1903: { clue: "Two bicycle-shop brothers achieved the first sustained, controlled flight of a powered machine this year at Kitty Hawk. What did they achieve?", answers: ["powered flight","airplane","the airplane","flight"] },
+    1905: { clue: "In his 'miracle year,' Einstein published a theory this year connecting space, time, and the speed of light. Name the theory.", answers: ["relativity","special relativity","theory of relativity"] },
+    1908: { clue: "Ford began producing an affordable car this year on a moving assembly line, a model whose name became shorthand for mass production. Name the car.", answers: ["model t","the model t","ford model t"] },
+    1911: { clue: "Heike Kamerlingh Onnes cooled mercury near absolute zero this year and found its electrical resistance vanished entirely. Name the phenomenon.", answers: ["superconductivity"] },
+    1913: { clue: "Niels Bohr proposed a model this year with electrons orbiting a nucleus in fixed energy levels. Name the model.", answers: ["bohr model","the bohr model","atomic model"] },
+    1915: { clue: "Einstein extended his earlier theory this year to describe gravity as the curvature of spacetime. Name this theory.", answers: ["general relativity","theory of general relativity"] },
+    1928: { clue: "Alexander Fleming noticed a mold killing bacteria in a forgotten petri dish this year. Name the substance he discovered.", answers: ["penicillin"] },
+    1932: { clue: "James Chadwick identified a neutral particle in the atomic nucleus this year, completing the basic atomic picture. Name the particle.", answers: ["neutron","the neutron"] },
+    1937: { clue: "Wallace Carothers and DuPont patented the first fully synthetic fiber this year, later used in stockings and parachutes. Name it.", answers: ["nylon"] },
+    1938: { clue: "Otto Hahn and Fritz Strassmann split a uranium nucleus this year, releasing a huge amount of energy. Name the process.", answers: ["nuclear fission","fission"] },
+    1945: { clue: "The Trinity test in the New Mexico desert this year was the first detonation of a device powered by nuclear fission. What was it?", answers: ["atomic bomb","nuclear weapon","the atomic bomb","nuclear bomb"] },
+    1947: { clue: "Bell Labs researchers built a small semiconductor device this year that could amplify and switch signals, eventually replacing the vacuum tube. Name it.", answers: ["transistor","the transistor"] },
+    1953: { clue: "Watson and Crick, building on Rosalind Franklin's imaging, described the double-helix structure of a molecule this year. Name the molecule.", answers: ["dna","the structure of dna","double helix"] },
+    1957: { clue: "The Soviet Union launched a beeping metal sphere into orbit this year, the first artificial satellite. Name it.", answers: ["sputnik","sputnik 1","the first satellite"] },
+    1961: { clue: "Yuri Gagarin became the first human to do something this year aboard Vostok 1. What was it?", answers: ["go to space","spaceflight","human spaceflight","orbit the earth"] },
+    1969: { clue: "Apollo 11 achieved something this year that people had dreamed about for millennia: two astronauts walked on a certain surface. Where?", answers: ["the moon","moon"] },
+    1971: { clue: "Intel released the 4004 this year — the first complete computer processor built on a single chip. What is this class of chip called?", answers: ["microprocessor","the microprocessor"] },
+    1973: { clue: "Martin Cooper made the first call this year on a device that didn't need to be plugged into a wall. What kind of device?", answers: ["mobile phone","cell phone","the mobile phone","cellular phone"] },
+    1981: { clue: "IBM released a machine this year, model number 5150, that set the standard for an entire industry of home and office machines. What was it?", answers: ["ibm pc","personal computer","the ibm pc","pc"] },
+    1989: { clue: "Tim Berners-Lee proposed a system this year for linking documents over the internet using hyperlinks. Name what he proposed.", answers: ["world wide web","the world wide web","www","the web"] },
+    1990: { clue: "A space observatory launched this year that could see the universe without atmospheric blur, later fixed after a flawed mirror. Name it.", answers: ["hubble","hubble space telescope","the hubble telescope"] },
+    1991: { clue: "A Finnish student named Linus Torvalds released the first version of a free operating system kernel this year. Name it.", answers: ["linux","the linux kernel"] },
+    1996: { clue: "Scottish scientists successfully cloned a mammal from an adult cell this year, and named her after a country singer. Name the animal.", answers: ["dolly","dolly the sheep"] },
+    1998: { clue: "Two Stanford PhD students founded a search engine company this year in a garage. Name the company.", answers: ["google"] },
+    2001: { clue: "A free, editable online encyclopedia launched this year, built entirely by volunteers. Name it.", answers: ["wikipedia"] },
+    2003: { clue: "An international research effort completed its work this year, producing the first essentially complete sequence of human DNA. Name the project.", answers: ["human genome project","the human genome","genome sequencing"] },
+    2007: { clue: "Apple released a touchscreen device this year that folded a phone, an iPod, and an internet browser into one slab of glass. Name it.", answers: ["iphone","the iphone"] },
+    2012: { clue: "CERN announced the discovery of a long-sought particle this year that explains how other particles get mass. Name it.", answers: ["higgs boson","the higgs boson"] }
+  };
+
+  // ---------- Answer normalization ----------
+  function normalize(s){
+    return s.toLowerCase()
+      .replace(/^(the|a|an)\s+/, '')
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim();
+  }
+  function answerMatches(input, accepted){
+    const n = normalize(input);
+    if (!n) return false;
+    return accepted.some(a => {
+      const na = normalize(a);
+      return na === n || (n.length > 3 && na.includes(n)) || (na.length > 3 && n.includes(na));
+    });
+  }
+
+  // ---------- State ----------
+  const STORAGE_KEY = 'worstCalendarUnlockedYears';
+  const today = new Date();
+  const REAL_YEAR = today.getFullYear();
+
+  function loadUnlockedYears(){
+    const set = new Set([REAL_YEAR]);
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      if (Array.isArray(saved)) saved.forEach(y => { if (Number.isInteger(y)) set.add(y); });
+    } catch (e) { /* ignore corrupt storage */ }
+    return set;
+  }
+  function saveUnlockedYears(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(unlockedYears))); }
+    catch (e) { /* storage unavailable, progress just won't persist */ }
+  }
+
+  const unlockedYears = loadUnlockedYears();
+  let viewYear = REAL_YEAR;
+  let viewMonth = today.getMonth(); // 0-indexed
+  let pendingTarget = null; // year awaiting unlock
+  let wrongAttempts = 0;
+
+  // ---------- Month grid ----------
+  function getMonthGrid(year, monthIndex0){
+    const daysInMonth = new Date(year, monthIndex0 + 1, 0).getDate();
+    const rows = WEEKDAYS.map(() => []);
+    for (let d = 1; d <= daysInMonth; d++){
+      const jsDay = new Date(year, monthIndex0, d).getDay(); // 0=Sun..6=Sat
+      const rowIndex = (jsDay + 6) % 7; // Mon=0..Sun=6
+      rows[rowIndex].push(d);
+    }
+    const maxWeeks = Math.max(...rows.map(r => r.length));
+    return { rows, maxWeeks, daysInMonth };
+  }
+
+  // ---------- Rendering ----------
+  const yearRomanEl = document.getElementById('yearRoman');
+  const yearArabicEl = document.getElementById('yearArabic');
+  const monthNameEl = document.getElementById('monthName');
+  const monthEpithetEl = document.getElementById('monthEpithet');
+  const todayBannerEl = document.getElementById('todayBanner');
+  const ledgerEl = document.getElementById('ledger');
+
+  function render(){
+    yearRomanEl.textContent = toRoman(viewYear);
+    yearArabicEl.textContent = '(' + viewYear + ' AD, for the numerically anxious)';
+    monthNameEl.textContent = MONTH_NAMES[viewMonth];
+    monthEpithetEl.textContent = MONTH_EPITHETS[viewMonth];
+
+    const isRealTodayVisible = (viewYear === REAL_YEAR && viewMonth === today.getMonth());
+    if (isRealTodayVisible){
+      todayBannerEl.style.display = 'block';
+      todayBannerEl.textContent = "Today is the " + ORDINALS[today.getDate()] + " — day " + toRoman(today.getDate()) + " of this month.";
+    } else {
+      todayBannerEl.style.display = 'none';
+    }
+
+    const { rows, maxWeeks } = getMonthGrid(viewYear, viewMonth);
+
+    ledgerEl.style.gridTemplateColumns = "9rem repeat(" + maxWeeks + ", 1fr)";
+    ledgerEl.innerHTML = '';
+
+    // corner cell
+    const corner = document.createElement('div');
+    corner.className = 'corner';
+    corner.textContent = 'weekday ⁄ week';
+    ledgerEl.appendChild(corner);
+
+    // week headers
+    for (let w = 1; w <= maxWeeks; w++){
+      const wh = document.createElement('div');
+      wh.className = 'weekhead';
+      wh.textContent = 'Week ' + toRoman(w);
+      ledgerEl.appendChild(wh);
+    }
+
+    // rows
+    rows.forEach((dates, rowIdx) => {
+      const label = document.createElement('div');
+      label.className = 'weekday-label';
+      const nickEl = document.createElement('span');
+      nickEl.className = 'weekday-nick';
+      nickEl.textContent = WEEKDAY_NICKNAMES[rowIdx];
+      label.appendChild(nickEl);
+      label.title = WEEKDAYS[rowIdx];
+      ledgerEl.appendChild(label);
+
+      for (let w = 0; w < maxWeeks; w++){
+        const cell = document.createElement('div');
+        const dateNum = dates[w];
+        if (dateNum === undefined){
+          cell.className = 'day-cell empty';
+        } else {
+          cell.className = 'day-cell';
+          const isToday = (viewYear === REAL_YEAR && viewMonth === today.getMonth() && dateNum === today.getDate());
+          if (isToday) cell.classList.add('today');
+
+          const word = document.createElement('div');
+          word.className = 'day-word';
+          word.textContent = ORDINALS[dateNum];
+          cell.appendChild(word);
+
+          const roman = document.createElement('div');
+          roman.className = 'day-roman';
+          roman.textContent = toRoman(dateNum);
+          cell.appendChild(roman);
+
+          const digit = document.createElement('div');
+          digit.className = 'day-digit';
+          digit.textContent = dateNum;
+          cell.appendChild(digit);
+        }
+        ledgerEl.appendChild(cell);
+      }
+    });
+  }
+
+  // ---------- Month navigation (free) ----------
+  document.getElementById('monthPrev').addEventListener('click', () => {
+    viewMonth--;
+    if (viewMonth < 0){ viewMonth = 11; requestYearChange(viewYear - 1, true); }
+    else render();
+  });
+  document.getElementById('monthNext').addEventListener('click', () => {
+    viewMonth++;
+    if (viewMonth > 11){ viewMonth = 0; requestYearChange(viewYear + 1, true); }
+    else render();
+  });
+
+  // ---------- Year navigation (locked) ----------
+  const overlay = document.getElementById('overlay');
+  const modalClue = document.getElementById('modalClue');
+  const modalInput = document.getElementById('modalInput');
+  const modalFeedback = document.getElementById('modalFeedback');
+  const modalSubmit = document.getElementById('modalSubmit');
+  const modalCancel = document.getElementById('modalCancel');
+  const modalReveal = document.getElementById('modalReveal');
+  const modal = overlay.querySelector('.modal');
+
+  function requestYearChange(targetYear, viaMonthWrap){
+    if (targetYear < 1 || targetYear > 9999){
+      viewYear = Math.max(1, Math.min(9999, targetYear));
+      render();
+      return;
+    }
+    if (unlockedYears.has(targetYear)){
+      viewYear = targetYear;
+      render();
+      return;
+    }
+    openPuzzle(targetYear);
+  }
+
+  function openPuzzle(targetYear){
+    pendingTarget = targetYear;
+    wrongAttempts = 0;
+    modalFeedback.textContent = '';
+    modalFeedback.className = 'feedback';
+    modalInput.value = '';
+    modalReveal.style.display = 'none';
+
+    const fact = YEAR_FACTS[targetYear];
+    if (fact){
+      modalClue.textContent = fact.clue;
+    } else {
+      modalClue.textContent = "No filed discovery for " + targetYear + ". Do it the old-fashioned way: enter " + targetYear + " as a Roman numeral.";
+    }
+    overlay.hidden = false;
+    modalInput.focus();
+  }
+
+  function closePuzzle(){
+    overlay.hidden = true;
+    pendingTarget = null;
+  }
+
+  function currentAccepted(){
+    const fact = YEAR_FACTS[pendingTarget];
+    if (fact) return fact.answers;
+    return [toRoman(pendingTarget)];
+  }
+
+  function submitPuzzle(){
+    if (pendingTarget === null) return;
+    const accepted = currentAccepted();
+    if (answerMatches(modalInput.value, accepted)){
+      unlockedYears.add(pendingTarget);
+      saveUnlockedYears();
+      viewYear = pendingTarget;
+      modalFeedback.textContent = 'Correct. The year yields.';
+      modalFeedback.className = 'feedback good';
+      render();
+      setTimeout(closePuzzle, 650);
+    } else {
+      wrongAttempts++;
+      modalFeedback.textContent = 'Not quite. Try again.';
+      modalFeedback.className = 'feedback bad';
+      modal.classList.remove('shake');
+      void modal.offsetWidth;
+      modal.classList.add('shake');
+      if (wrongAttempts >= 2){
+        modalReveal.style.display = 'block';
+      }
+    }
+  }
+
+  modalSubmit.addEventListener('click', submitPuzzle);
+  modalInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitPuzzle(); });
+  modalCancel.addEventListener('click', closePuzzle);
+  modalReveal.addEventListener('click', () => {
+    if (pendingTarget === null) return;
+    const fact = YEAR_FACTS[pendingTarget];
+    const answer = fact ? fact.answers[0] : toRoman(pendingTarget);
+    unlockedYears.add(pendingTarget);
+    saveUnlockedYears();
+    viewYear = pendingTarget;
+    modalFeedback.textContent = 'The answer was: ' + answer + '. Fine, take it.';
+    modalFeedback.className = 'feedback good';
+    render();
+    setTimeout(closePuzzle, 1400);
+  });
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closePuzzle(); });
+
+  document.getElementById('yearPrev').addEventListener('click', () => requestYearChange(viewYear - 1));
+  document.getElementById('yearNext').addEventListener('click', () => requestYearChange(viewYear + 1));
+  yearRomanEl.addEventListener('click', () => {
+    document.getElementById('jumpInput').focus();
+  });
+  yearRomanEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') document.getElementById('jumpInput').focus();
+  });
+
+  document.getElementById('jumpBtn').addEventListener('click', doJump);
+  document.getElementById('jumpInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') doJump(); });
+  function doJump(){
+    const val = parseInt(document.getElementById('jumpInput').value, 10);
+    if (!isNaN(val)) requestYearChange(val);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
